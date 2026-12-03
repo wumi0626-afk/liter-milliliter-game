@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公升與毫升大冒險｜三年級數學闖關</title>
+<style>
+:root{--navy:#173c67;--blue:#397dbd;--pale:#eef7ff;--gold:#ffd76a;--green:#21845a;--ink:#203247}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;background:linear-gradient(135deg,#e8f5ff,#fff7df);color:var(--ink);min-height:100vh;padding:20px}
+main{max-width:760px;margin:0 auto;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 12px 40px #16395b20}
+header{background:var(--navy);color:white;padding:24px}
+.kicker{display:inline-block;background:#2c755f;color:white;border-radius:99px;padding:5px 12px;font-size:13px}
+h1{font-size:clamp(26px,5vw,38px);margin:12px 0 5px}
+.sub{opacity:.9;margin:0}
+.mascot{font-size:66px;text-align:center;padding:12px 0 4px}
+.scoreline{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.score{font-size:26px;color:var(--gold);font-weight:800}
+.track{height:10px;background:#ffffff40;border-radius:20px;overflow:hidden;margin-top:12px}
+.track>div{height:100%;width:0;background:var(--gold);transition:width .25s}
+main section{padding:22px}
+.stagehead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.stagehead h2{margin:0;font-size:22px}
+.tag{background:#e5f2ff;color:#245d91;padding:6px 11px;border-radius:99px;font-size:13px}
+.stages{display:flex;gap:7px;margin:16px 0}
+.stages span{height:9px;flex:1;background:#e4e9ef;border-radius:10px}
+.stages span.done{background:#269c72}
+.panel{background:#f4f7fa;border-radius:18px;padding:20px}
+.qmeta{display:flex;justify-content:space-between;color:#587087;font-size:14px;margin-bottom:15px}
+.question{font-size:clamp(19px,3.8vw,25px);font-weight:750;line-height:1.55;margin:0 0 18px}
+.options{display:grid;gap:10px}
+.option{border:2px solid #dce5ed;background:white;border-radius:13px;padding:14px;text-align:left;font-size:17px;font-weight:650;color:var(--ink);cursor:pointer;transition:.15s}
+.option:hover:not(:disabled){border-color:var(--blue);background:#f2f8ff}
+.option:disabled{cursor:default}
+.option.correct{border-color:#249b65;background:#def4e7;color:#17643f}
+.option.incorrect{border-color:#d97854;background:#fff0e9;color:#99452c}
+.feedback{margin-top:16px;padding:15px;border-radius:13px;line-height:1.65}
+.feedback.good{background:#ddf4e6;color:#20583d}
+.feedback.try{background:#fff0d9;color:#704b16}
+button.primary{display:block;width:100%;border:0;border-radius:13px;background:var(--blue);color:white;font-size:17px;font-weight:750;padding:14px;margin-top:16px;cursor:pointer}
+button.primary:hover{filter:brightness(.95)}
+button.secondary{background:#e8f1fa;color:#24527d}
+.foot{display:flex;justify-content:space-between;color:#718096;font-size:13px;margin-top:14px}
+.result{text-align:center}
+.result .trophy{font-size:78px}
+.result h2{font-size:30px;color:var(--green);margin:5px}
+.bigscore{font-size:42px;font-weight:850;margin:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.stat{background:#f1f5f9;border-radius:14px;padding:15px}
+.stat strong{display:block;font-size:26px}
+.stat small{color:#64748b}
+.note{text-align:center;color:#6b7c8f;font-size:13px;padding:0 20px 20px}
+@media(max-width:520px){body{padding:8px}.panel{padding:15px}header{padding:20px}main section{padding:16px}.option{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="kicker">國小三年級數學冒險</span>
+  <h1>💧 公升與毫升大冒險</h1>
+  <p class="sub">加入水滴探險隊，完成五個容量挑戰！</p>
+  <div class="mascot" aria-hidden="true">💧 🏝️ 🏆</div>
+  <div class="scoreline"><span>⭐ 目前得分</span><span class="score" id="score">0 分</span></div>
+  <div class="track"><div id="progress"></div></div>
+  <div class="sub" id="progressText" style="font-size:13px;margin-top:7px">挑戰進度：第 1 / 5 關 · 第 1 / 3 題</div>
+</header>
+<section id="game">
+  <div class="stagehead"><h2 id="stageName"></h2><span class="tag" id="stageDesc"></span></div>
+  <div class="stages" id="stageBars"></div>
+  <div class="panel">
+    <div class="qmeta"><span id="questionNo"></span><span id="points"></span></div>
+    <p class="question" id="question"></p>
+    <div class="options" id="options"></div>
+    <div id="feedback" aria-live="polite"></div>
+    <button class="primary" id="next" hidden>下一題 →</button>
+  </div>
+  <div class="foot"><span id="doneCount">已完成 0 / 15 題</span><span id="wrongCount">答錯 0 題</span></div>
+</section>
+<section id="result" hidden>
+  <div class="result">
+    <div class="trophy">🏆💧🎉</div>
+    <h2>恭喜完成大冒險！</h2>
+    <div class="bigscore" id="finalScore">0 / 180 分</div>
+    <div class="tag">全部 5 關挑戰完成</div>
+    <div class="stats">
+      <div class="stat"><strong id="correctCount">0</strong><small>答對題數</small></div>
+      <div class="stat"><strong id="finalWrong">0</strong><small>答錯次數</small></div>
+    </div>
+    <h3 id="praise"></h3>
+    <button class="primary" id="restart">重新挑戰 ↻</button>
+  </div>
+</section>
+<div class="note">答對加分、答錯有提示；每一題都有解題說明。加油，容量小達人！</div>
+</main>
+<script>
+const levels = [
+{name:"第一關：容量小偵探",desc:"認識公升與毫升",questions:[
+{q:"一瓶礦泉水的容量是 600（　）",o:["公升","毫升"],a:1,h:"小瓶飲料的容量通常用毫升表示。",w:"600 毫升比較符合一瓶礦泉水的容量。",p:10},
+{q:"一桶大水桶的容量可能是 20（　）",o:["公升","毫升"],a:0,h:"大水桶可以裝很多水，想想看哪個單位比較大？",w:"20 公升是合理的大水桶容量。",p:10},
+{q:"量杯上標示 500 mL，代表多少毫升？",o:["50 毫升","500 毫升","5000 毫升"],a:1,h:"mL 是毫升的英文縮寫。",w:"500 mL 就是 500 毫升。",p:10}]},
+{name:"第二關：換算魔法師",desc:"公升和毫升的換算",questions:[
+{q:"1 公升等於多少毫升？",o:["100 毫升","1000 毫升","10 毫升"],a:1,h:"記住：1 公升裡有 1000 個毫升。",w:"1 公升 = 1000 毫升。",p:10},
+{q:"3000 毫升等於幾公升？",o:["3 公升","30 公升","300 公升"],a:0,h:"1000 毫升是 1 公升，3000 可以分成幾個 1000？",w:"3000 ÷ 1000 = 3 公升。",p:10},
+{q:"2 公升等於多少毫升？",o:["200 毫升","2000 毫升","20 毫升"],a:1,h:"每 1 公升是 1000 毫升。",w:"2 × 1000 = 2000 毫升。",p:10}]},
+{name:"第三關：飲料調配師",desc:"容量的加減",questions:[
+{q:"一瓶果汁有 700 毫升，再倒入 200 毫升，現在共有多少？",o:["800 毫升","900 毫升","1000 毫升"],a:1,h:"把原本的容量和倒入的容量相加。",w:"700 + 200 = 900 毫升。",p:10},
+{q:"水壺有 1 公升的水，喝掉 300 毫升，還剩多少？",o:["700 毫升","300 毫升","1300 毫升"],a:0,h:"先把 1 公升換成 1000 毫升，再減掉 300。",w:"1000 - 300 = 700 毫升。",p:10},
+{q:"一瓶牛奶有 500 毫升，兩瓶共有多少？",o:["100 毫升","1000 毫升","1500 毫升"],a:1,h:"兩瓶就是 500 毫升加 500 毫升。",w:"500 + 500 = 1000 毫升，也就是 1 公升。",p:10}]},
+{name:"第四關：容量大挑戰",desc:"比較容量大小",questions:[
+{q:"哪一個容量最大？",o:["800 毫升","1 公升","950 毫升"],a:1,h:"把 1 公升換算成 1000 毫升再比較。",w:"1000 毫升比 950 毫升和 800 毫升都大。",p:10},
+{q:"1500 毫升和 1 公升相比，哪個比較多？",o:["1500 毫升","1 公升","一樣多"],a:0,h:"1 公升等於 1000 毫升。",w:"1500 毫升比 1000 毫升多。",p:10},
+{q:"2 公升和 1800 毫升相比，哪個比較多？",o:["2 公升","1800 毫升","一樣多"],a:0,h:"2 公升等於 2000 毫升。",w:"2000 毫升比 1800 毫升多。",p:10}]},
+{name:"第五關：生活智慧王",desc:"解決生活中的容量問題",questions:[
+{q:"媽媽買了 2 公升的牛奶，每天喝 500 毫升，可以喝幾天？",o:["2 天","4 天","5 天"],a:1,h:"先將 2 公升換成 2000 毫升，再除以 500。",w:"2000 ÷ 500 = 4 天。",p:20},
+{q:"一個水壺最多裝 1500 毫升，現在有 900 毫升，還能裝多少？",o:["500 毫升","600 毫升","700 毫升"],a:1,h:"用水壺的容量減去目前的水量。",w:"1500 - 900 = 600 毫升。",p:20},
+{q:"小明倒了 800 毫升的水，小華倒了 1 公升的水，兩人一共倒了多少？",o:["1800 毫升","1000 毫升","1080 毫升"],a:0,h:"先將 1 公升換算成 1000 毫升。",w:"800 + 1000 = 1800 毫升。",p:20}]}
+];
+let stage=0,qi=0,score=0,wrong=0,answered=false;
+const $=id=>document.getElementById(id);
+const total=180;
+function render(){
+ const level=levels[stage], item=level.questions[qi];
+ $("score").textContent=score+" 分";
+ $("progress").style.width=((stage*3+qi)/15*100)+"%";
+ $("progressText").textContent=`挑戰進度：第 ${stage+1} / 5 關 · 第 ${qi+1} / 3 題`;
+ $("stageName").textContent=level.name;$("stageDesc").textContent=level.desc;
+ $("stageBars").innerHTML=levels.map((_,i)=>`<span class="${i<stage?"done":""}" style="${i===stage?"background:#397dbd":""}"></span>`).join("");
+ $("questionNo").textContent=`第 ${qi+1} 題`;
+ $("points").textContent=`答對可得 ${item.p} 分`;
+ $("question").textContent=item.q;
+ $("options").innerHTML="";
+ item.o.forEach((opt,i)=>{
+  const b=document.createElement("button");b.className="option";b.textContent=["A. ","B. ","C. "][i]+opt;
+  b.addEventListener("click",()=>choose(i));$("options").appendChild(b);
+ });
+ $("feedback").innerHTML="";$("next").hidden=true;
+ $("doneCount").textContent=`已完成 ${stage*3+qi} / 15 題`;
+ $("wrongCount").textContent=`答錯 ${wrong} 題`;
+ answered=false;
+}
+function choose(n){
+ if(answered)return;answered=true;
+ const item=levels[stage].questions[qi], buttons=[...$("options").children];
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===item.a)b.classList.add("correct");if(i===n&&n!==item.a)b.classList.add("incorrect")});
+ const good=n===item.a;
+ if(good)score+=item.p;else wrong++;
+ $("score").textContent=score+" 分";
+ $("feedback").className="feedback "+(good?"good":"try");
+ $("feedback").innerHTML=`<strong>${good?"🎉 答對了！太棒了！":"💡 再接再厲！"}</strong><br>${good?`獲得 ${item.p} 分！`:"小提示："+item.h}<br>解題說明：${item.w}`;
+ $("next").hidden=false;
+ $("next").textContent=stage===4&&qi===2?"查看闖關總成績":"下一題 →";
+ $("doneCount").textContent=`已完成 ${stage*3+qi+1} / 15 題`;
+ $("wrongCount").textContent=`答錯 ${wrong} 題`;
+}
+$("next").addEventListener("click",()=>{
+ if(qi<2)qi++;else if(stage<4){stage++;qi=0;}else{showResult();return;}render();
+});
+function showResult(){
+ $("game").hidden=true;$("result").hidden=false;$("progress").style.width="100%";
+ $("progressText").textContent="冒險完成！";
+ $("finalScore").textContent=`${score} / ${total} 分`;
+ $("correctCount").textContent=15-wrong;$("finalWrong").textContent=wrong;
+ $("praise").textContent=score>=150?"🏆 容量知識小達人！":score>=100?"🌟 表現很棒！繼續保持！":score>=60?"💧 很有進步空間，再練習一次！":"🌱 別氣餒，多練習就會更熟悉！";
+}
+$("restart").addEventListener("click",()=>{stage=0;qi=0;score=0;wrong=0;$("game").hidden=false;$("result").hidden=true;render();});
+render();
+</script>
+</body>
+</html>
